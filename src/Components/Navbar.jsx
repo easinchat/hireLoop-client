@@ -11,7 +11,7 @@ const Navbar = () => {
 
   const { data: session, isPending } = useSession();
   const user = session?.user;
-  console.log(isPending, user);
+  console.log(user);
 
   const handleSignOut = async () => {
     await signOut();
@@ -24,7 +24,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="w-full  border-b border-white/10 bg-[#0B0B0F]/80  backdrop-blur-xl ">
+    <nav className="w-full border-b border-white/10 bg-[#0B0B0F]/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo - Left */}
@@ -50,21 +50,25 @@ const Navbar = () => {
             {/* Vertical Divider */}
             <div className="h-6 w-px bg-gray-200" />
 
-            {user ? (
-              <>
-                Hi, {user.name}
-                <Button onClick={handleSignOut} variant="ghost">
-                  SignOut
-                </Button>
-              </>
-            ) : (
-              <Link
-                href="/auth/signin"
-                className="text-sm font-medium text-gray-600 hover:text-blue-600"
-              >
-                Sign In
-              </Link>
-            )}
+            {!isPending &&
+              (user ? (
+                <>
+                  <span className="text-sm font-medium text-gray-600">
+                    Hi, {user.name}
+                  </span>
+
+                  <Button onPress={handleSignOut} variant="ghost">
+                    SignOut
+                  </Button>
+                </>
+              ) : (
+                <Link
+                  href="/auth/signin"
+                  className="text-sm font-medium text-gray-600 hover:text-blue-600"
+                >
+                  Sign In
+                </Link>
+              ))}
 
             <Button
               as={Link}
@@ -106,12 +110,26 @@ const Navbar = () => {
 
               <hr className="border-gray-200" />
 
-              <Link
-                href="/auth/signin"
-                className="text-sm font-medium text-gray-600 hover:text-blue-600"
-              >
-                Sign In
-              </Link>
+              {!isPending &&
+                (user ? (
+                  <>
+                    <span className="text-sm font-medium text-gray-600">
+                      Hi, {user.name}
+                    </span>
+
+                    <Button onPress={handleSignOut} variant="ghost">
+                      SignOut
+                    </Button>
+                  </>
+                ) : (
+                  <Link
+                    href="/auth/signin"
+                    onClick={() => setIsOpen(false)}
+                    className="text-sm font-medium text-gray-600 hover:text-blue-600"
+                  >
+                    Sign In
+                  </Link>
+                ))}
 
               <Button
                 as={Link}
