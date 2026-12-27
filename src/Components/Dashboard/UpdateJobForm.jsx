@@ -10,8 +10,11 @@ import {
   Select,
   ListBox,
 } from "@heroui/react";
+import toast from "react-hot-toast";
 
 import { Briefcase, MapPin, FileText } from "@gravity-ui/icons";
+import { createJob } from "@/lib/actions/jobs";
+import { useRouter } from "next/navigation";
 
 const jobCategories = [
   "Engineering & Tech",
@@ -28,19 +31,24 @@ const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"];
 const currencies = ["USD", "BDT", "EUR", "GBP"];
 
 const UpdateJobForm = ({ job, onUpdate }) => {
+  const router = useRouter();
+
   const [isRemote, setIsRemote] = useState(job?.isRemote || false);
   const [jobType, setJobType] = useState(job?.jobType || "Full-time");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
 
     const updatedJob = {
       ...data,
+      companyId: job?.companyId,
       isRemote,
       jobType,
+      status: "active",
       location: isRemote ? "" : data.location,
       salary: {
         min: Number(data.minSalary),
@@ -53,7 +61,25 @@ const UpdateJobForm = ({ job, onUpdate }) => {
     delete updatedJob.maxSalary;
     delete updatedJob.currency;
 
-    onUpdate(updatedJob);
+    try {
+      onUpdate?.(updatedJob);
+
+      const res = await createJob(updatedJob);
+
+      console.log(res, "response data");
+
+      if (res.acknowledged) {
+        toast.success("Job posted successfully!");
+        form.reset();
+        setIsRemote(false);
+        router.push("/dashboard/recruiter");
+      } else {
+        toast.error("Something went wrong!");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to post job!");
+    }
   };
 
   const cardStyle =
@@ -101,7 +127,6 @@ const UpdateJobForm = ({ job, onUpdate }) => {
 
                 <div>
                   <h2 className="font-bold text-white">Basic Information</h2>
-
                   <p className="text-xs text-gray-400 mt-1">
                     Job title and employment details
                   </p>
@@ -123,7 +148,6 @@ const UpdateJobForm = ({ job, onUpdate }) => {
               </TextField>
 
               <TextField
-                isReadOnly
                 defaultValue={job?.companyName || ""}
                 className={inputStyle}
               >

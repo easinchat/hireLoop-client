@@ -6,6 +6,7 @@ const UpdateJobPage = () => {
   const job = {
     title: "Frontend Developer",
     companyName: "Tech Solutions Ltd",
+    companyId: "company_123",
     category: "Engineering & Tech",
     jobType: "Full-time",
     isRemote: false,
