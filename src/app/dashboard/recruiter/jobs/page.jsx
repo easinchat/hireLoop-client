@@ -1,10 +1,11 @@
+import { getRecruiterCompany } from "@/lib/api/companies";
 import { getCompanyJobs } from "@/lib/api/jobs";
 
 const RecruiterJobs = async () => {
-  const companyId = "company_123";
+  const company = await getRecruiterCompany();
+  console.log("server jobs for the company", company._id);
+  const companyId = company._id;
   const jobs = await getCompanyJobs(companyId);
-
-  console.log("server jobs for the company", jobs);
 
   return (
     <div className="min-h-screen bg-gray-950 p-6">
