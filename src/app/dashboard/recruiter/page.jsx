@@ -1,51 +1,35 @@
 "use client";
-
-import StatsCards from "@/Components/Dashboard/DBStatesCards";
+import React from "react";
 import { useSession } from "@/lib/auth-client";
-import { CircleCheck, FileText, Persons, Thunderbolt } from "@gravity-ui/icons";
+import {
+  Briefcase,
+  Persons,
+  Thunderbolt,
+  CircleCheck,
+} from "@gravity-ui/icons";
 
-const RecruiterDashboardPage = () => {
+const RecruiterDashboardHomePage = () => {
   const { data: session, isPending } = useSession();
 
   if (isPending) {
     return <div>Loading...</div>;
   }
 
-  const user = session?.user;
-
-  const stats = [
-    {
-      title: "Total Job Posts",
-      value: 48,
-      icon: FileText,
-    },
-    {
-      title: "Total Applicants",
-      value: "1,284",
-      icon: Persons,
-    },
-    {
-      title: "Active Jobs",
-      value: "18",
-      icon: Thunderbolt,
-    },
-    {
-      title: "Jobs Closed",
-      value: 32,
-      icon: CircleCheck,
-    },
+  const recruiterStats = [
+    { title: "Total Job Posts", value: "48", icon: Briefcase },
+    { title: "Total Applicants", value: "1,284", icon: Persons },
+    { title: "Active Jobs", value: "18", icon: Thunderbolt },
+    { title: "Jobs Closed", value: "32", icon: CircleCheck },
   ];
 
+  const user = session?.user;
+  console.log("Session data in RecruiterDashboardHomePage:", session);
+
   return (
-    <div className="space-y-6">
-      <h2 className="p-4 text-4xl font-semibold text-white">
-        Welcome back, {user?.name}
-      </h2>
-      <div className="space-y-6">
-        <StatsCards stats={stats} />
-      </div>
+    <div>
+      <h2 className="text-4xl">Welcome back, {user?.name}</h2>
     </div>
   );
 };
 
-export default RecruiterDashboardPage;
+export default RecruiterDashboardHomePage;
