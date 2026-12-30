@@ -17,7 +17,7 @@ import {
 } from "@heroui/react";
 import { Briefcase, Globe } from "@gravity-ui/icons";
 import { createJob } from "@/lib/actions/jobs";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function PostJobForm({ company }) {
   // Mock configuration for recruiter's authenticated state
@@ -29,6 +29,7 @@ export default function PostJobForm({ company }) {
   // });
 
   const [isRemote, setIsRemote] = useState(false);
+  const router = useRouter();
   const [errors, setErrors] = useState({});
 
   const handleSubmit = async (e) => {
@@ -63,8 +64,26 @@ export default function PostJobForm({ company }) {
 
     setErrors({});
 
+    const {
+      jobTitle,
+      jobCategory,
+      minSalary,
+      maxSalary,
+      currency,
+      deadline,
+      ...rest
+    } = data;
+
     const payload = {
-      ...data,
+      ...rest,
+      title: jobTitle,
+      category: jobCategory,
+      salary: {
+        min: Number(minSalary),
+        max: Number(maxSalary),
+        currency: currency || "USD",
+      },
+      applicationDeadline: deadline,
       isRemote,
       companyId: company._id,
       companyName: company.name,
@@ -79,7 +98,7 @@ export default function PostJobForm({ company }) {
       toast.success("Job posted successfully!");
       e.target.reset();
       setIsRemote(false);
-      redirect("/dashboard/recruiter/jobs");
+      router.push("/dashboard/recruiter/jobs");
     }
   };
 
@@ -115,7 +134,7 @@ export default function PostJobForm({ company }) {
             Posting as:{" "}
             <span className="font-semibold text-zinc-300">{company.name}</span>
             <span className="text-emerald-500 font-medium bg-emerald-950/30 px-1.5 py-0.5 rounded border border-emerald-900/50">
-              Approved
+              {company.status}
             </span>
           </div>
         </div>
@@ -456,6 +475,7 @@ export default function PostJobForm({ company }) {
           {/* Form Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-zinc-800 w-full">
             <Button
+              onPress={() => router.push("/dashboard/recruiter/jobs")}
               type="button"
               variant="bordered"
               className="border-zinc-800 text-zinc-300 hover:bg-zinc-900 rounded-lg px-6 font-medium h-11"
