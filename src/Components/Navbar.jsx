@@ -18,8 +18,8 @@ const Navbar = () => {
   };
 
   const navLinks = [
-    { name: "Browse Jobs", href: "/jobs" },
-    { name: "Company", href: "/company" },
+    { name: "Browse Jobs", href: "/dashboard/recruiter/jobs" },
+    { name: "Company", href: "/dashboard/recruiter/company" },
     { name: "Pricing", href: "/pricing" },
   ];
 
